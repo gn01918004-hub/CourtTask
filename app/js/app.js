@@ -359,6 +359,14 @@
     return msg;
   }
 
+  /* 檔案 → 另存為單純線段 DXF：給內網系統（不支援組合線、圖塊）用 */
+  function exportPlain() {
+    if (!App.cad || !App.cad.lines.length) return toast('尚未匯入圖資');
+    var base = (App.cad.name || 'plain').split(' + ')[0].replace(/\.dxf$/i, '');
+    download(base + '_線段.dxf', Printer.plainDXF(App.P, App.cad, true), 'application/dxf');
+    toast('已存成單純線段的 DXF（R12、只有線段與文字，中文 Big5），可給內網系統匯入');
+  }
+
   function centerMap(m, how) {
     var P = App.P, cad = App.cad, pt = null;
     if (how === 'features' && P.features.length) {
@@ -1935,7 +1943,7 @@
       if (act === 'centerFeat') centerMap(el, 'features') || toast('尚無說明項目');
       if (act === 'exportDxf') {
         if (el.cx == null) return toast('尚未匯入圖資');
-        download((App.P.fields.landNo || 'map') + 'f.dxf', Printer.croppedDXF(App.P, App.cad, el), 'application/dxf');
+        download((App.P.fields.landNo || 'map') + 'f.dxf', Printer.croppedDXF(App.P, App.cad, el, true), 'application/dxf');
         return;
       }
     }
@@ -2546,7 +2554,7 @@
       var b = ev.target.closest('[data-cmd]'); if (!b || b.closest('dialog') || b.closest('#props') || b.closest('.tabpane')) return;
       var c = b.dataset.cmd;
       if (c === 'new') newCase(); else if (c === 'open') openProject(); else if (c === 'save') saveProject(false); else if (c === 'saveas') saveProject(true);
-      else if (c === 'import') importDXF(); else if (c === 'undo') undo(); else if (c === 'redo') redo();
+      else if (c === 'import') importDXF(); else if (c === 'exportPlain') exportPlain(); else if (c === 'undo') undo(); else if (c === 'redo') redo();
       else if (c === 'fit') fitView(); else if (c === 'zin' || c === 'zout') {   // 以畫面中心為基準縮放
         var zr = stage.getBoundingClientRect(), zx = App.view.ox + zr.width / App.view.z / 2, zy = App.view.oy + zr.height / App.view.z / 2;
         App.view.z = Math.max(0.3, Math.min(60, App.view.z * (c === 'zin' ? 1.25 : 0.8)));

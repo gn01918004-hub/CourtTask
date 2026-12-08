@@ -23,6 +23,7 @@
           <button data-cmd="saveas">另存新檔<kbd>Ctrl+Shift+S</kbd></button>
           <hr>
           <button data-cmd="import">匯入 DXF…</button>
+          <button data-cmd="exportPlain" title="組合線、圖塊、圓弧都拆成單純線段，給內網系統匯入">另存為單純線段 DXF…</button>
         </div>
       </div>
       <button id="btnOpen" data-cmd="open" title="開啟 .ctp 專案或舊系統 .m02 (Ctrl+O)">開啟</button>
@@ -153,6 +154,7 @@
     <li>滑鼠滾輪縮放；按住空白鍵或滑鼠中鍵拖曳平移。Ctrl+Z 復原、Ctrl+S 儲存、Delete 刪除、方向鍵微調。Ctrl+C／Ctrl+V 複製貼上版面元件。</li>
     <li>畫線、畫多邊形：游標旁會顯示目前這一段的長度；雙擊、Enter 或<b>按右鍵</b>完成。</li>
     <li><b>量距 (D)</b>：點兩點顯示實地距離（會鎖點）；量完按 Enter 可把距離標註在圖上（邊長標註）。</li>
+    <li>AutoCAD 等軟體畫的 DXF：組合線、圖塊、圓弧、雲形線都會自動拆成單純線段。要給內網系統匯入時，用「檔案 → 另存為單純線段 DXF」。</li>
     <li>標題列檔名前有 ● 表示有尚未儲存的修改；用「開啟」打開的專案，按儲存會直接存回原檔。</li>
   </ul>
   <p class="small">本系統為單機網頁，不需網路與安裝。資料只存在本機：專案檔 (.ctp) 請自行存放；瀏覽器另有自動暫存。</p>
