@@ -73,7 +73,7 @@
   }
 
   /* 裁切後 DXF（世界座標，如同 486f.dxf） */
-  function croppedDXF(P, cad, mapEl) {
+  function croppedDXF(P, cad, mapEl, asBytes) {
     var v = R.mapView(mapEl), w = new global.DXF.Writer();
     var LY = R.layoutLabels(mapEl, P, cad);
     R.eachPiece(P, cad, function (pc, role, ss, l) {
@@ -103,7 +103,18 @@
       w.text('NOTE', a.x, a.y, 2, a.text, { center: true, rot: a.rot });
     });
     w.poly('0', [[v.X0, v.Y0], [v.X0, v.Y1], [v.X1, v.Y1], [v.X1, v.Y0]], true);
-    return w.toString();
+    return asBytes ? w.toBytes() : w.toString();
+  }
+
+  /* 整張圖轉成單純線段的 DXF（給內網系統）：原圖層名稱不變；組合線、圖塊、圓弧都已在匯入時拆成線段 */
+  function plainDXF(P, cad, asBytes) {
+    var w = new global.DXF.Writer();
+    if (cad) {
+      cad.lines.forEach(function (l) { w.line(l.layer, l.x1, l.y1, l.x2, l.y2, l.color); });
+      cad.texts.forEach(function (t) { w.text(t.layer, t.x, t.y, t.h, t.text, { center: !!(t.h72 || t.v73), rot: t.rot }); });
+    }
+    (P.userLines || []).forEach(function (l) { w.line(l.role === 'split' ? 'SPLIT' : 'REF_LINE0', l.x1, l.y1, l.x2, l.y2); });
+    return asBytes ? w.toBytes() : w.toString();
   }
 
   /* 清冊：列入清冊的說明項目，A4 直式表格（可多頁，表頭每頁重複） */
@@ -139,5 +150,5 @@
     return '\ufeff' + lines.join('\r\n');
   }
 
-  global.Printer = { k8Page: k8Page, printRegister: printRegister, registerCSV: registerCSV, registerData: registerData, printA3: printA3, print8K: print8K, sheetSVG: sheetSVG, regionSVG: regionSVG, croppedDXF: croppedDXF };
+  global.Printer = { k8Page: k8Page, printRegister: printRegister, registerCSV: registerCSV, registerData: registerData, printA3: printA3, print8K: print8K, sheetSVG: sheetSVG, regionSVG: regionSVG, croppedDXF: croppedDXF, plainDXF: plainDXF };
 })(window);
